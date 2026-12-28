@@ -1,0 +1,7 @@
+{
+    "SCORE_BELOW_MINIMUM": "Your credit score of {creditScore} is below the minimum of {minimumScore} needed for a loan.",
+    "FOIR_EXCEEDED": "With this loan, {foirPercent}% of your monthly income would go towards EMIs. The most allowed is {foirLimitPercent}%.",
+    "SCORE_EXCELLENT": "Your credit score of {creditScore} is excellent and your EMIs stay at {foirPercent}% of your income, within the {foirLimitPercent}% limit.",
+    "SCORE_GOOD": "Your EMIs fit your income. Your credit score of {creditScore} is good but below 750, so approval comes with a higher interest rate.",
+    "SCORE_FAIR": "Your EMIs fit your income, but a credit score of {creditScore} needs a manual check by a loan officer."
+}

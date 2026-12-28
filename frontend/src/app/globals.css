@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf8f5;
+  --surface: #ffffff;
+  --foreground: #221b16;
+  --muted: #6b5e54;
+  --border: #ebe2d9;
+  --accent-text: #8c5a30;
+  --chart-principal: #b26a2c;
+  --chart-interest: #1c7ca8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f0d0b;
+    --surface: #1a1715;
+    --foreground: #f4eee8;
+    --muted: #b3a69a;
+    --border: #332c26;
+    --accent-text: #ddb591;
+    --chart-principal: #c57a3a;
+    --chart-interest: #2a93bd;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent-text);
+  --font-sans: var(--font-manrope);
+}
+
+/* Adwizr brand scale, built around the logo bronze (#c69065). */
+@theme {
+  --color-brand-50: #fbf6f1;
+  --color-brand-100: #f5e9de;
+  --color-brand-200: #ead2bb;
+  --color-brand-300: #ddb591;
+  --color-brand-500: #c69065;
+  --color-brand-600: #a9713f;
+  --color-brand-700: #8c5a30;
+  --color-brand-800: #6f4728;
+  --color-ink: #1f1915;
+  --color-ink-soft: #3a2d23;
+}
+
+body {
+  background:
+    radial-gradient(900px 480px at 85% -8%, rgb(198 144 101 / 0.18), transparent 65%),
+    radial-gradient(700px 420px at -10% 4%, rgb(198 144 101 / 0.1), transparent 65%),
+    var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  min-height: 100dvh;
+}
+
+/* Sliders keep a large touch area on phones. */
+input[type="range"] {
+  width: 100%;
+  height: 44px;
+  accent-color: #a9713f;
+}
+
+/* The dark "espresso" panel used for headline figures in both themes. */
+@utility panel-ink {
+  background:
+    radial-gradient(520px 260px at 100% 0%, rgb(198 144 101 / 0.35), transparent 70%),
+    linear-gradient(145deg, #2a211b, #171210);
+  color: #f8f2ec;
+}
