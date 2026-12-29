@@ -2,6 +2,7 @@
  * Prompt construction, output checking and the fallback for the AI explanation.
  */
 const { formatInr } = require('../utils/format');
+const { LOAN_TYPES } = require('../constants/lendingPolicy');
 
 const SYSTEM_PROMPT = [
     'You are a friendly loan advisor in India, explaining a loan decision to someone with no finance background.',
@@ -23,6 +24,17 @@ const buildFacts = (application, result) => ({
     existingEmi: formatInr(application.existingEmi),
     creditScore: String(application.creditScore),
     employmentType: application.employmentType.replace(/_/g, '-').toLowerCase(),
+    loanType: LOAN_TYPES[result.loanType].label.toLowerCase(),
+    coApplicant: result.coApplicant && {
+        counted: result.coApplicant.counted,
+        monthlyIncome: formatInr(application.coApplicant.monthlyIncome),
+        existingEmi: formatInr(application.coApplicant.existingEmi),
+        combinedIncome: formatInr(result.coApplicant.combinedIncome),
+        note: result.coApplicant.counted
+            ? 'The co-applicant income and EMIs are included.'
+            : `The co-applicant is not counted because their credit score is below ${result.coApplicant.minimumScore}.`
+    },
+    interestRateNote: result.isCustomRate ? `You chose this rate. The standard rate for your score is ${result.standardRate}%.` : null,
     loanAmount: formatInr(application.loanAmount),
     tenure: `${application.tenureMonths} months`,
     newEmi: result.requested ? formatInr(result.requested.emi) : null,
@@ -52,8 +64,9 @@ const buildFallback = (facts) => {
     const emiSentence = facts.newEmi
         ? ` The new EMI would be ${facts.newEmi} a month at ${facts.interestRate} interest.`
         : '';
+    const extra = [facts.coApplicant?.note, facts.interestRateNote].filter(Boolean).map((note) => ` ${note}`).join('');
     return {
-        summary: `${facts.reason} You told us you earn ${facts.monthlyIncome} a month and already pay ${facts.existingEmi} in EMIs.${emiSentence}`,
+        summary: `${facts.reason} You told us you earn ${facts.monthlyIncome} a month and already pay ${facts.existingEmi} in EMIs.${emiSentence}${extra}`,
         tips: facts.tips
     };
 };

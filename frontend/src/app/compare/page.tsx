@@ -39,7 +39,8 @@ function Summary({ result, cheaper }: Readonly<{ result: Eligibility; cheaper: b
 }
 
 export default function ComparePage() {
-  const [pair, setPair] = useStoredState("loansense.compare", DEFAULT_PAIR);
+  const [stored, setPair] = useStoredState("loansense.compare", DEFAULT_PAIR);
+  const pair = { first: { ...DEFAULT_APPLICATION, ...stored.first }, second: { ...DEFAULT_APPLICATION, ...stored.second } };
   const [comparison, setComparison] = useState<Comparison | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -73,7 +74,7 @@ export default function ComparePage() {
               <h2 className="mb-4 text-xl font-bold">{TITLES[key]}</h2>
               <LoanRequestFields value={pair[key]} onChange={change(key)} />
               <details className="mt-4">
-                <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-accent">Income, EMIs and score</summary>
+                <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-accent">Income, EMIs, score and co-applicant</summary>
                 <div className="pt-3">
                   <ProfileFields value={pair[key]} onChange={change(key)} />
                 </div>

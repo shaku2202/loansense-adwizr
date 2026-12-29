@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatInr, formatLakh } from "@/lib/format";
-import { DECISION_STYLE } from "@/lib/loan";
+import { DECISION_STYLE, LOAN_TYPES } from "@/lib/loan";
 import type { SavedApplication } from "@/lib/types";
 import { Card, ErrorNote, Skeleton } from "./ui";
 
@@ -36,6 +36,10 @@ export default function ApplicationList({ load, emptyText }: Readonly<Props>) {
           <Card className="h-full">
             <span className={`rounded-full px-3 py-1 text-xs font-bold ${DECISION_STYLE[item.decision].badge}`}>{DECISION_STYLE[item.decision].label}</span>
             <p className="mt-3 text-2xl font-extrabold">{formatLakh(item.loanAmount)}</p>
+            <p className="text-sm font-bold">
+              {LOAN_TYPES[item.loanType ?? "PERSONAL"].label}
+              {item.coApplicant ? " with co-applicant" : ""}
+            </p>
             <p className="text-sm text-muted">
               {item.tenureMonths} months{item.annualRate ? ` at ${item.annualRate}%` : ""}
               {item.emi ? `, EMI ${formatInr(item.emi)}` : ""}

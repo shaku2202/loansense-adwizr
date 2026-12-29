@@ -236,14 +236,44 @@ components:
             - SELF_EMPLOYED
         loanAmount:
           type: number
-          minimum: 50000
-          maximum: 5000000
           example: 1000000
+          description: Allowed range depends on loanType
         tenureMonths:
           type: integer
-          minimum: 6
-          maximum: 84
           example: 36
+          description: Allowed range depends on loanType
+        loanType:
+          type: string
+          enum:
+            - PERSONAL
+            - HOME
+            - CAR
+            - EDUCATION
+            - BUSINESS
+          default: PERSONAL
+        interestRate:
+          type: number
+          minimum: 8
+          maximum: 24
+          nullable: true
+          description: Leave out to use the rate for the credit score
+        coApplicant:
+          type: object
+          nullable: true
+          required:
+            - monthlyIncome
+            - existingEmi
+            - creditScore
+          properties:
+            monthlyIncome:
+              type: number
+              example: 40000
+            existingEmi:
+              type: number
+              example: 0
+            creditScore:
+              type: integer
+              example: 760
     Comparison:
       type: object
       required:

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatInr, formatLakh } from "@/lib/format";
+import { LOAN_TYPES } from "@/lib/loan";
 import type { Application, Eligibility } from "@/lib/types";
 
 /** Desktop side panel. The figures come from the backend rule engine. */
@@ -28,7 +29,7 @@ export default function LiveEstimate({ application }: Readonly<{ application: Ap
 
   const requested = result?.requested;
   const rows = [
-    ["Loan", formatLakh(application.loanAmount)],
+    [LOAN_TYPES[application.loanType].label, formatLakh(application.loanAmount)],
     ["Time to repay", `${application.tenureMonths} months`],
     ["Interest per year", requested ? `${requested.annualRate}%` : "-"],
     ["Total interest", requested ? formatInr(requested.totalInterest) : "-"],

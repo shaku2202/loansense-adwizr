@@ -1,7 +1,18 @@
 export type EmploymentType = "SALARIED" | "SELF_EMPLOYED";
+export type LoanType = "PERSONAL" | "HOME" | "CAR" | "EDUCATION" | "BUSINESS";
 export type Decision = "APPROVED" | "CONDITIONALLY_APPROVED" | "UNDER_REVIEW" | "DECLINED";
 
+export interface CoApplicant {
+  monthlyIncome: number;
+  existingEmi: number;
+  creditScore: number;
+}
+
 export interface Application {
+  loanType: LoanType;
+  /** Null means "use the rate for my credit score". */
+  interestRate: number | null;
+  coApplicant: CoApplicant | null;
   monthlyIncome: number;
   existingEmi: number;
   creditScore: number;
@@ -40,6 +51,10 @@ export interface Eligibility {
   reason: string;
   reasonCode: string;
   creditTier: string;
+  loanType: LoanType;
+  standardRate: number | null;
+  isCustomRate: boolean;
+  coApplicant: { counted: boolean; combinedIncome: number; combinedEmi: number; minimumScore: number } | null;
   foirPercent: number;
   currentFoirPercent: number;
   foirLimitPercent: number;

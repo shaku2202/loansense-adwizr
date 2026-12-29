@@ -60,6 +60,30 @@ test("compares two loans", async ({ page }, testInfo) => {
   await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-compare.png`, fullPage: true });
 });
 
+test("checks a home loan with a co-applicant and a chosen rate", async ({ page }, testInfo) => {
+  await signUp(page, testInfo.project.name);
+  await page.goto("/apply");
+  await page.getByRole("checkbox", { name: /add a co-applicant/i }).check();
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: /continue/i }).click();
+  await page.getByRole("radio", { name: "Home" }).check({ force: true });
+  await page.getByLabel("How much do you need?", { exact: true }).fill("3000000");
+  await page.getByLabel("Time to repay", { exact: true }).fill("240");
+  await page.getByRole("slider", { name: "Interest rate" }).fill("9");
+  // The side panel exists on wide screens only.
+  if (testInfo.project.name === "desktop-chrome") {
+    await expect(page.getByRole("complementary", { name: "Live estimate" })).toContainText("₹26,992");
+  }
+  await expectNoSidewaysScroll(page);
+  await page.screenshot({ path: `test-results/screens/${testInfo.project.name}-options.png`, fullPage: true });
+  await page.getByRole("button", { name: /see my result/i }).click();
+
+  await expect(page.getByText(/home loan: ₹30 lakh over 240 months/i)).toBeVisible();
+  await expect(page.getByText(/includes your co-applicant/i)).toBeVisible();
+  await expect(page.getByText(/at the rate you chose/i)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+});
+
 test("saves a check, finds it in history and logs out", async ({ page }, testInfo) => {
   await signUp(page, testInfo.project.name);
   await page.goto("/apply");

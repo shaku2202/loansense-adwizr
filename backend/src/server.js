@@ -1,10 +1,12 @@
 const app = require('./app');
 const config = require('./config');
-const { sequelize } = require('./models');
+const { sequelize, LoanApplication } = require('./models');
+const addMissingColumns = require('./models/addMissingColumns');
 const { ensureReviewerAccount } = require('./business/authBusiness');
 
 const start = async () => {
     await sequelize.sync();
+    await addMissingColumns(sequelize, LoanApplication);
     await ensureReviewerAccount();
     app.listen(config.port, () => {
         console.log(`LoanSense API on http://localhost:${config.port} (docs at /api-docs)`);

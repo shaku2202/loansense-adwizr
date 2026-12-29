@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { ArrowLeft, CheckCircle2, Clock, FileText, ShieldCheck, XCircle } from "lucide-react";
 import { formatInr, formatLakh } from "@/lib/format";
-import { DECISION_STYLE } from "@/lib/loan";
+import { DECISION_STYLE, LOAN_TYPES } from "@/lib/loan";
 import type { Application, Decision, Eligibility } from "@/lib/types";
 import BreakdownChart from "./BreakdownChart";
 import ExplanationCard from "./ExplanationCard";
@@ -53,13 +53,25 @@ export default function ResultView({ application, result, onEdit }: Readonly<Pro
 
       <section className="panel-ink rounded-3xl p-6 shadow-xl sm:p-10">
         <p className="text-sm font-semibold text-brand-300">
-          Your request: {formatLakh(application.loanAmount)} over {application.tenureMonths} months
+          {LOAN_TYPES[result.loanType ?? "PERSONAL"].label}: {formatLakh(application.loanAmount)} over {application.tenureMonths} months
         </p>
         <div className={`mt-4 inline-flex items-center gap-2.5 rounded-full py-2 pr-5 pl-3 ring-1 ${style.onInk}`}>
           <StatusIcon className="size-6" aria-hidden />
           <h1 className="text-xl font-extrabold sm:text-2xl">{style.label}</h1>
         </div>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed sm:text-xl">{result.reason}</p>
+        {result.coApplicant && (
+          <p className="mt-3 text-sm text-white/80">
+            {result.coApplicant.counted
+              ? `Includes your co-applicant: combined income ${formatInr(result.coApplicant.combinedIncome)}, combined EMIs ${formatInr(result.coApplicant.combinedEmi)}.`
+              : `Your co-applicant is not counted because their credit score is below ${result.coApplicant.minimumScore}.`}
+          </p>
+        )}
+        {result.isCustomRate && (
+          <p className="mt-3 text-sm font-semibold text-amber-300">
+            Calculated at the rate you chose. The usual rate for your score is {result.standardRate}%.
+          </p>
+        )}
         {showSuggestion && (
           <p className="mt-5 rounded-2xl border border-brand-500/40 bg-brand-500/10 p-4 font-semibold text-brand-200">
             With your income, you could be eligible for up to {formatInr(result.maxEligibleAmount)} over the same period.

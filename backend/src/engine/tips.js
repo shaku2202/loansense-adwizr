@@ -2,7 +2,9 @@
  * Builds quantified improvement tips. Every number shown to the user is computed here,
  * so the LLM only has to phrase them.
  */
-const { LIMITS, CREDIT_TIERS, FOIR_LIMIT } = require('../constants/lendingPolicy');
+const {
+    CREDIT_TIERS, FOIR_LIMIT, LOAN_TYPES, DEFAULT_LOAN_TYPE
+} = require('../constants/lendingPolicy');
 const { calculateEmi, calculatePrincipal, monthlyInstalment } = require('./emi');
 const { calculateFoir, isWithinFoirLimit, maxAffordableEmi } = require('./foir');
 const { getCreditTier, getNextTier } = require('./creditTier');
@@ -10,6 +12,7 @@ const { formatInr, toFoirPercent } = require('../utils/format');
 
 const MIN_TIPS = 2;
 const MAX_TIPS = 3;
+const limitsFor = (application) => LOAN_TYPES[application.loanType || DEFAULT_LOAN_TYPE];
 const LOWEST_RATE_TIER_WITH_OFFER = [...CREDIT_TIERS].reverse().find((tier) => tier.annualRate !== null);
 
 const totalInterestFor = (principal, annualRate, months) => calculateEmi(principal, annualRate, months) * months - principal;
@@ -31,13 +34,13 @@ const closeExistingEmiTip = (application, annualRate) => {
     return {
         type: 'CLOSE_EXISTING_EMI',
         title: 'Clear your existing EMIs first',
-        detail: `Paying off your ${formatInr(existingEmi)} monthly EMI before applying would bring the share of income going to EMIs from ${toFoirPercent(before, FOIR_LIMIT)}% to ${toFoirPercent(after, FOIR_LIMIT)}%, ${resultText(after)}.`
+        detail: `Paying off ${application.isJoint ? 'the combined' : 'your'} ${formatInr(existingEmi)} monthly EMI before applying would bring the share of income going to EMIs from ${toFoirPercent(before, FOIR_LIMIT)}% to ${toFoirPercent(after, FOIR_LIMIT)}%, ${resultText(after)}.`
     };
 };
 
 const extendTenureTip = (application, annualRate) => {
     const { loanAmount, tenureMonths } = application;
-    for (let months = tenureMonths + 1; months <= LIMITS.tenureMonths.max; months += 1) {
+    for (let months = tenureMonths + 1; months <= limitsFor(application).tenureMonths.max; months += 1) {
         const foir = foirFor(application, annualRate, { tenureMonths: months });
         if (isWithinFoirLimit(foir)) {
             const emi = calculateEmi(loanAmount, annualRate, months);
@@ -56,7 +59,7 @@ const reduceAmountTip = (application, annualRate) => {
     const { monthlyIncome, existingEmi, loanAmount, tenureMonths } = application;
     const principal = calculatePrincipal(maxAffordableEmi(monthlyIncome, existingEmi), annualRate, tenureMonths);
     const amount = Math.floor(principal / 1000) * 1000;
-    if (amount < LIMITS.loanAmount.min || amount >= loanAmount) {
+    if (amount < limitsFor(application).loanAmount.min || amount >= loanAmount) {
         return null;
     }
     return {
@@ -78,7 +81,7 @@ const improveScoreTip = (application) => {
     const base = `Raising your credit score by ${points} points to ${nextTier.minScore}`;
     const detail = currentRate === null
         ? `${base} makes you eligible to be considered, at ${nextTier.annualRate}% interest with an EMI of ${formatInr(emi)}.`
-        : `${base} lowers your interest rate from ${currentRate}% to ${nextTier.annualRate}% and saves ${formatInr(totalInterestFor(loanAmount, currentRate, tenureMonths) - totalInterestFor(loanAmount, nextTier.annualRate, tenureMonths))} in interest.`;
+        : `${base} lowers your standard interest rate from ${currentRate}% to ${nextTier.annualRate}% and saves ${formatInr(totalInterestFor(loanAmount, currentRate, tenureMonths) - totalInterestFor(loanAmount, nextTier.annualRate, tenureMonths))} in interest.`;
     return { type: 'IMPROVE_SCORE', title: `Reach a credit score of ${nextTier.minScore}`, detail };
 };
 
@@ -99,7 +102,7 @@ const reachBestScoreTip = (application) => {
 const shortenTenureTip = (application, annualRate) => {
     const { loanAmount, tenureMonths } = application;
     const months = tenureMonths - 12;
-    if (months < LIMITS.tenureMonths.min) {
+    if (months < limitsFor(application).tenureMonths.min) {
         return null;
     }
     const foir = foirFor(application, annualRate, { tenureMonths: months });
@@ -120,7 +123,9 @@ const raiseIncomeTip = (application, annualRate) => {
     return {
         type: 'RAISE_INCOME',
         title: 'Add more income to the application',
-        detail: `This loan fits a monthly income of ${formatInr(needed)} or more, which is ${formatInr(needed - monthlyIncome)} above yours. A co-applicant who earns can help close the gap.`
+        detail: application.isJoint
+            ? `This loan fits a combined monthly income of ${formatInr(needed)} or more, which is ${formatInr(needed - monthlyIncome)} above what you both earn.`
+            : `This loan fits a monthly income of ${formatInr(needed)} or more, which is ${formatInr(needed - monthlyIncome)} above yours. A co-applicant who earns can help close the gap.`
     };
 };
 
@@ -146,7 +151,7 @@ const keepRoomTip = (application, annualRate) => {
 const buildTips = (application) => {
     const tier = getCreditTier(application.creditScore);
     // Below the minimum score, affordability is assessed at the rate of the first eligible tier.
-    const annualRate = tier.annualRate ?? LOWEST_RATE_TIER_WITH_OFFER.annualRate;
+    const annualRate = tier.annualRate === null ? LOWEST_RATE_TIER_WITH_OFFER.annualRate : (application.interestRate ?? tier.annualRate);
     const isAffordable = isWithinFoirLimit(foirFor(application, annualRate));
 
     let tips;

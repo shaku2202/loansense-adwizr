@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import LiveEstimate from "@/components/LiveEstimate";
@@ -12,7 +12,10 @@ import { DEFAULT_APPLICATION } from "@/lib/loan";
 import { useStoredState } from "@/lib/storage";
 import type { Application, Eligibility } from "@/lib/types";
 
-const PROFILE_FIELDS = ["monthlyIncome", "existingEmi", "creditScore", "employmentType"];
+const PROFILE_FIELDS = ["monthlyIncome", "existingEmi", "creditScore", "employmentType", "coApplicant"];
+
+// Raise the version when the shape of a result changes, so older saved results are ignored.
+const RESULT_KEY = "loansense.result.v2";
 
 interface Submission {
   application: Application;
@@ -20,8 +23,10 @@ interface Submission {
 }
 
 export default function ApplyPage() {
-  const [form, setForm] = useStoredState<Application>("loansense.form", DEFAULT_APPLICATION);
-  const [submission, setSubmission] = useStoredState<Submission | null>("loansense.result", null);
+  const [stored, setForm] = useStoredState<Application>("loansense.form", DEFAULT_APPLICATION);
+  // A form saved before a field existed still gets its default.
+  const form = useMemo(() => ({ ...DEFAULT_APPLICATION, ...stored }), [stored]);
+  const [submission, setSubmission] = useStoredState<Submission | null>(RESULT_KEY, null);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -46,7 +51,7 @@ export default function ApplyPage() {
     } catch (failure) {
       const apiError = failure as ApiError;
       setError(apiError);
-      if (apiError.field && PROFILE_FIELDS.includes(apiError.field)) setStep(0);
+      if (apiError.field && PROFILE_FIELDS.includes(apiError.field.split(".")[0])) setStep(0);
     } finally {
       setLoading(false);
     }

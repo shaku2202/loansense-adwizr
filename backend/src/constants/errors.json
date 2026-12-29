@@ -29,5 +29,11 @@
     "1028": "The requested resource was not found.",
     "1029": "Too many requests. Please wait a minute and try again.",
     "1030": "Both loan scenarios are required for a comparison.",
-    "1031": "Something went wrong on our side. Please try again."
+    "1031": "Something went wrong on our side. Please try again.",
+    "1032": "Loan type must be Personal, Home, Car, Education or Business.",
+    "1033": "Interest rate must be between {min}% and {max}% a year.",
+    "1034": "Co-applicant monthly income must be between {min} and {max} rupees.",
+    "1035": "Co-applicant existing EMI must be between {min} and {max} rupees.",
+    "1036": "Co-applicant credit score must be a whole number between {min} and {max}.",
+    "1037": "Co-applicant details are not in the expected format."
 }
